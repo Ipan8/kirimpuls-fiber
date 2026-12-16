@@ -1,0 +1,38 @@
+PASS health nodes up 
+PASS quote fee 0.5% 
+PASS quote rejects too small 
+PASS send held live-testnet B03CCA3C 0xb972a5da02252c99c1c9ebb09a662f0d4a24f901d5955622b5faf7f96d7f027e
+PASS invoice Received (escrow held) Received/Inflight
+PASS agent confirm settled 
+PASS invoice Paid Paid
+PASS payment Success Success fee=0x4be74
+{
+ "transfer": {
+  "id": "B03CCA3C",
+  "receiver": "Ibu Sari - Klaten",
+  "quote": {
+   "idr": 500000,
+   "feeIdr": 2500,
+   "netIdr": 497500,
+   "rusd": 31.09,
+   "demoCkb": 3.109,
+   "rate": 16000,
+   "fxMocked": true
+  },
+  "paymentHash": "0xb972a5da02252c99c1c9ebb09a662f0d4a24f901d5955622b5faf7f96d7f027e",
+  "status": "settled",
+  "mode": "live-testnet",
+  "createdAt": "2026-12-16T09:53:10.680Z",
+  "events": [
+   "hold invoice created on agent node (payment_hash only, preimage withheld)",
+   "sender payment dispatched: Created",
+   "agent confirmed IDR cash handover (mocked leg) -> settle_invoice released hold"
+  ],
+  "invoice": "fibt3109000001p7gxlyrjanwgfw0pmm6vkg6h0rr7zqtcq6e7v0pjvcmpk2zz2rr8j0e8uzlqa5erkw0l4x95chk0h05qtphtf45kawuf536ef4f245rgmq3hdyychl24geufl52fvk6yj6slvrpf936v7n7923kjhrej9ffunfjjhqcyykhnmxres9c2r0rsav5avpezwy9c9lx4ct5mpf0e9zcncfzraudxfsgjudzvtd84xq2sahz8qszaxr4pmmfpgg0tpcf8hzcu9qkv97dp3rk76wvzr5fe7a423tctq9qevdywvnje6n6njg85xpy2evaj49lact3v759jjge2up4zu9vt0es6hrnpn9rqcy2adkf9geg3parf6r3u0tym0zqena87t856mjy5zhumxg3sqswcjsj",
+  "invoiceStatus": "Paid",
+  "paymentStatus": "Success",
+  "feeShannons": "0x4be74"
+ },
+ "pass": 8,
+ "fail": 0
+}
