@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>KirimPulsa — Send money home over Fiber</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0b1220;color:#e8eef7}main{max-width:560px;margin:auto;padding:24px}
+.card{background:#131e33;border:1px solid #26365a;border-radius:16px;padding:20px;margin:16px 0}
+label{display:block;margin:12px 0 4px;color:#9fb3d1}input{width:100%;padding:12px;border-radius:10px;border:1px solid #33497a;background:#0b1220;color:#fff;font-size:18px;box-sizing:border-box}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#ffb020;color:#111;font-weight:700;font-size:17px;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.5}.row{display:flex;justify-content:space-between;padding:6px 0}.muted{color:#9fb3d1;font-size:14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#173d2a;color:#7ee2a8;font-size:13px}
+.badge.mock{background:#3d3417;color:#ffd97e}pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:#9fb3d1}</style></head>
+<body><main>
+<h1>💸 KirimPulsa</h1><p class="muted"><b>Cash remittance home — not phone top-up.</b> RUSD-denominated quote, settled in testnet CKB for this demo; production settles RUSD UDT in the same channels.</p>
+<p class="muted">Indonesian workers in Malaysia / Singapore send money home in seconds over the Fiber Network. Funds stay in a <b>hold-invoice escrow</b> until the cash-out agent in Indonesia confirms the family received cash.</p>
+<div class="card"><span class="badge" id="mode">checking Fiber nodes…</span> <span class="badge mock">FX rate + IDR cash leg: mocked</span>
+<label>Receiver (family in Indonesia)</label><input id="receiver" value="Ibu Sari — Klaten">
+<label>Amount you send (IDR)</label><input id="idr" type="number" value="500000" min="10000" max="10000000">
+<div id="quote"></div>
+<button id="send">Send over Fiber → hold in escrow</button></div>
+<div class="card" id="transfer" hidden><h3>Transfer <span id="tid"></span></h3><div id="tstatus"></div>
+<button id="confirm">Agent: cash handed over — release escrow</button><pre id="events"></pre></div>
+<p class="muted">Live on CKB testnet: Fiber payment channels (sender → hub → agent), hold invoice, settle on agent confirmation. Mocked: FX feed, IDR cash handover. Demo maps 1 RUSD = 0.1 testnet CKB.</p>
+</main><script>
+const $=id=>document.getElementById(id);let cur=null;
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+async function quote(){try{const q=await j('/api/quote?idr='+$('idr').value);
+$('quote').innerHTML=`<div class="row"><span>Fee (0.5%, transparent)</span><b>Rp ${q.feeIdr.toLocaleString()}</b></div>
+<div class="row"><span>Converted</span><b>${q.rusd} RUSD</b></div>
+<div class="row"><span>Family receives</span><b>Rp ${q.netIdr.toLocaleString()}</b></div>`}catch(e){$('quote').textContent=e.message}}
+$('idr').oninput=quote;quote();
+j('/api/health').then(h=>$('mode').textContent=h.nodes.up?'● Fiber testnet nodes live':'○ simulated mode (nodes offline)');
+function show(t){cur=t;$('transfer').hidden=false;$('tid').textContent=t.id;
+$('tstatus').innerHTML=`<div class="row"><span>Status</span><b>${t.status}${t.invoiceStatus?' / invoice '+t.invoiceStatus:''}${t.paymentStatus?' / payment '+t.paymentStatus:''}</b></div>
+<div class="row"><span>Mode</span><b>${t.mode}</b></div><div class="row"><span>Payment hash</span><b>${t.paymentHash.slice(0,18)}…</b></div>`;
+$('events').textContent=t.events.join('\n');$('confirm').disabled=t.status!=='held'}
+$('send').onclick=async()=>{$('send').disabled=true;try{show(await j('/api/send',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idr:+$('idr').value,receiver:$('receiver').value})}))}catch(e){alert(e.message)}$('send').disabled=false};
+$('confirm').onclick=async()=>{$('confirm').disabled=true;try{show(await j('/api/agent-confirm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:cur.id})}));
+setTimeout(async()=>show(await j('/api/status?id='+cur.id)),3000)}catch(e){alert(e.message)}};
+</script></body></html>
