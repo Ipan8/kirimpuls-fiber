@@ -29,7 +29,7 @@ $('idr').oninput=quote;quote();
 j('/api/health').then(h=>$('mode').textContent=h.nodes.up?'● Fiber testnet nodes live':'○ simulated mode (nodes offline)');
 function show(t){cur=t;$('transfer').hidden=false;$('tid').textContent=t.id;
 $('tstatus').innerHTML=`<div class="row"><span>Status</span><b>${t.status}${t.invoiceStatus?' / invoice '+t.invoiceStatus:''}${t.paymentStatus?' / payment '+t.paymentStatus:''}</b></div>
-<div class="row"><span>Mode</span><b>${t.mode}</b></div><div class="row"><span>Payment hash</span><b>${t.paymentHash.slice(0,18)}…</b></div>`;
+<div class="row"><span>Mode</span><b>${t.mode}</b></div><div class="row" style="flex-wrap:wrap;gap:4px"><span>Payment hash (full, verifiable)</span><b style="word-break:break-all">${t.paymentHash}</b></div>`;
 $('events').textContent=t.events.join('\n');$('confirm').disabled=t.status!=='held'}
 $('send').onclick=async()=>{$('send').disabled=true;try{show(await j('/api/send',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idr:+$('idr').value,receiver:$('receiver').value})}))}catch(e){alert(e.message)}$('send').disabled=false};
 $('confirm').onclick=async()=>{$('confirm').disabled=true;try{show(await j('/api/agent-confirm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:cur.id})}));
